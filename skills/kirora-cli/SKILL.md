@@ -4,8 +4,8 @@ description: >
   Run the Kirora API from a shell with the `kirora` CLI: contacts, lists, segments,
   events, campaigns, journeys, templates, transactional email and SMS, webhooks and
   reports. Use when the user wants Kirora commands run in a terminal, a script or CI, or
-  wants to watch Kirora's webhooks locally. Load it before running `kirora`: it holds the rules that keep
-  a command from failing, prompting, or deleting by accident.
+  wants to watch Kirora's webhooks locally. Load it before running `kirora`: it holds
+  the rules that keep a command from failing, prompting, or deleting by accident.
 metadata:
   homepage: https://kirora.io/docs/sdks/cli
   source: https://github.com/kiroratech/kirora-cli

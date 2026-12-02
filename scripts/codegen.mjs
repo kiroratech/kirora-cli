@@ -2,7 +2,9 @@
  * Generates the CLI's commands (src/operations.ts and .json) and the skill's
  * reference pages from the Kirora OpenAPI spec pinned in spec/source.json. With
  * --check, fails instead if they are out of date. A path argument or
- * KIRORA_OPENAPI_SPEC uses that spec instead of the pinned one.
+ * KIRORA_OPENAPI_SPEC uses that spec instead of the pinned one. It stops when a command
+ * or flag in src/operations.json would go away; --allow-breaking lets it, for a release
+ * that means to break scripts.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -17,7 +19,7 @@ import {
 const SITE = 'https://kirora.io';
 const args = process.argv.slice(2);
 const check = args.includes('--check');
-const rename = args.includes('--rename');
+const allowBreaking = args.includes('--allow-breaking');
 const specArg =
   args.find((arg) => !arg.startsWith('--')) ?? process.env.KIRORA_OPENAPI_SPEC;
 const source = JSON.parse(
@@ -32,7 +34,10 @@ const cacheDir = new URL('../node_modules/.cache/kirora-openapi/', import.meta.u
 const cached = new URL(`${source.sha256}.json`, cacheDir);
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
-const cachedText = existsSync(cached) ? readFileSync(cached, 'utf8') : undefined;
+/** A file's text, or undefined when there is no such file. */
+const readIfExists = (url) => (existsSync(url) ? readFileSync(url, 'utf8') : undefined);
+
+const cachedText = readIfExists(cached);
 let specText;
 let downloaded = false;
 if (specArg !== undefined) {
@@ -525,25 +530,33 @@ for (const [table, entries] of Object.entries({ FLAG_ALIASES, ACTION_ALIASES }))
 }
 if (problems.length > 0) fail(`These commands would clash:\n${problems.join('\n')}`);
 
-// A spec change can rename a command people's scripts run. Keep the old name with an
-// ACTION_ALIASES entry, or pass --rename when the new one is meant.
-const current = existsSync(new URL('../src/operations.json', import.meta.url))
-  ? JSON.parse(readFileSync(new URL('../src/operations.json', import.meta.url), 'utf8'))
-  : [];
-const commandOf = (resources) =>
-  new Map(
+// Every command and flag scripts can run today, so a spec change can't take one away
+// unnoticed. ACTION_ALIASES and FLAG_ALIASES keep a name.
+const operationsUrl = new URL('../src/operations.json', import.meta.url);
+const currentJson = readIfExists(operationsUrl);
+const invocations = (resources) =>
+  new Set(
     resources.flatMap(({ name, operations }) =>
-      operations.map(({ operationId, action }) => [operationId, `${name} ${action}`]),
+      operations.flatMap(({ action, query, body }) => [
+        `kirora ${name} ${action}`,
+        ...[...query, ...(body ?? [])].map(
+          ({ flag }) => `kirora ${name} ${action} --${flag}`,
+        ),
+      ]),
     ),
   );
-const before = commandOf(current);
-const renamed = [...commandOf(output)]
-  .filter(([id, command]) => before.has(id) && before.get(id) !== command)
-  .map(([id, command]) => `${id}: kirora ${before.get(id)} would be kirora ${command}`);
-if (renamed.length > 0 && !rename) {
-  fail(
-    `These commands would be renamed (keep each with ACTION_ALIASES, or pass --rename):\n${renamed.join('\n')}`,
-  );
+const kept = invocations(output);
+const gone = [...invocations(JSON.parse(currentJson ?? '[]'))].filter(
+  (each) => !kept.has(each),
+);
+if (gone.length > 0) {
+  const list = `These would no longer work:\n${gone.join('\n')}`;
+  if (!allowBreaking) {
+    fail(
+      `${list}\nKeep each with ACTION_ALIASES or FLAG_ALIASES, or pass --allow-breaking.`,
+    );
+  }
+  process.stderr.write(`${list}\n`);
 }
 
 const json = `${JSON.stringify(output, null, 2)}\n`;
@@ -576,7 +589,8 @@ if (check) {
   const stale = [...outputs]
     .filter(([path, content]) => {
       const url = new URL(path, import.meta.url);
-      return !existsSync(url) || readFileSync(url, 'utf8') !== content;
+      const before = url.href === operationsUrl.href ? currentJson : readIfExists(url);
+      return before !== content;
     })
     .map(([path]) => path)
     .concat(leftover)
