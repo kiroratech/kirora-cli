@@ -118,7 +118,8 @@ first and check it reports the `KIRORA_API_KEY` key and the right workspace.
 An agent key reads and drafts; a person sends, schedules, publishes and changes contacts
 in the Kirora dashboard. `AGENT_KEY_REFUSED` or `SCOPE_MISSING` (403), or
 `AGENT_CONFIRMATION_REQUIRED` (409) on a campaign or journey, means that step is the
-developer's: tell them, don't work around it.
+developer's: tell them, don't work around it. What an agent key may do:
+https://kirora.io/docs/api/reference/authentication#key-kinds.
 
 ## Step 7: hand over
 

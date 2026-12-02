@@ -74,6 +74,8 @@ An agent key can read and draft. A person does the rest in the Kirora dashboard:
 | `SCOPE_MISSING` (403)               | The key lacks the scope in `details.requiredScope`.                                                                            |
 | `AGENT_CONFIRMATION_REQUIRED` (409) | An agent wrote or edited this campaign or journey; a person confirms it before it sends, schedules or activates.               |
 
+What an agent key may hold and do: https://kirora.io/docs/api/reference/authentication#key-kinds.
+
 These are the system working, not something to fix: tell the user which step is theirs.
 Don't retry with another key or profile, and don't look for another command that does
 the same thing.
