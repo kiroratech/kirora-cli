@@ -17,7 +17,9 @@ import {
 const SITE = 'https://kirora.io';
 const args = process.argv.slice(2);
 const check = args.includes('--check');
-const specArg = args.find((arg) => arg !== '--check') ?? process.env.KIRORA_OPENAPI_SPEC;
+const rename = args.includes('--rename');
+const specArg =
+  args.find((arg) => !arg.startsWith('--')) ?? process.env.KIRORA_OPENAPI_SPEC;
 const source = JSON.parse(
   readFileSync(new URL('../spec/source.json', import.meta.url), 'utf8'),
 );
@@ -84,13 +86,14 @@ const FLAG_ALIASES = {
   renderTemplate: { version: 'template-version' },
   restoreTemplateVersion: { version: 'template-version' },
 };
-// Subcommand names for operations whose derived name would clash, by operationId.
+// Subcommand names set by hand, by operationId: where the derived name would clash, or
+// would rename a command people already run when the spec adds an operation beside it.
 const ACTION_ALIASES = {
   deleteContacts: 'delete-many',
   // Every goal's metrics; `metrics <id>` stays one goal's.
   listConversionGoalMetrics: 'list-metrics',
   // Sends by template, beside the delivery statistics `reports transactional` has
-  // always printed.
+  // always printed; derived, the two would become `transactional get` and `list`.
   getTransactionalReport: 'transactional',
   listTransactionalMessageReports: 'transactional-messages',
 };
@@ -521,6 +524,27 @@ for (const [table, entries] of Object.entries({ FLAG_ALIASES, ACTION_ALIASES }))
     );
 }
 if (problems.length > 0) fail(`These commands would clash:\n${problems.join('\n')}`);
+
+// A spec change can rename a command people's scripts run. Keep the old name with an
+// ACTION_ALIASES entry, or pass --rename when the new one is meant.
+const current = existsSync(new URL('../src/operations.json', import.meta.url))
+  ? JSON.parse(readFileSync(new URL('../src/operations.json', import.meta.url), 'utf8'))
+  : [];
+const commandOf = (resources) =>
+  new Map(
+    resources.flatMap(({ name, operations }) =>
+      operations.map(({ operationId, action }) => [operationId, `${name} ${action}`]),
+    ),
+  );
+const before = commandOf(current);
+const renamed = [...commandOf(output)]
+  .filter(([id, command]) => before.has(id) && before.get(id) !== command)
+  .map(([id, command]) => `${id}: kirora ${before.get(id)} would be kirora ${command}`);
+if (renamed.length > 0 && !rename) {
+  fail(
+    `These commands would be renamed (keep each with ACTION_ALIASES, or pass --rename):\n${renamed.join('\n')}`,
+  );
+}
 
 const json = `${JSON.stringify(output, null, 2)}\n`;
 const outputs = new Map([

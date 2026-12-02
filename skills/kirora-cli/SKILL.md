@@ -3,9 +3,8 @@ name: kirora-cli
 description: >
   Run the Kirora API from a shell with the `kirora` CLI: contacts, lists, segments,
   events, campaigns, journeys, templates, transactional email and SMS, webhooks and
-  reports. Use
-  when the user wants Kirora commands run in a terminal, a script or CI, or wants to watch
-  Kirora's webhooks locally. Load it before running `kirora`: it holds the rules that keep
+  reports. Use when the user wants Kirora commands run in a terminal, a script or CI, or
+  wants to watch Kirora's webhooks locally. Load it before running `kirora`: it holds the rules that keep
   a command from failing, prompting, or deleting by accident.
 metadata:
   homepage: https://kirora.io/docs/sdks/cli
@@ -62,11 +61,10 @@ kirora doctor      # if anything fails: checks Node.js, the config, the key and 
 ## Agent keys
 
 When Kirora gives an agent its own access, it's an **agent key** in `KIRORA_API_KEY`.
-Don't pass `--profile` or set `KIRORA_PROFILE`: a profile wins over `KIRORA_API_KEY`. Run
-`kirora whoami` first and check it reports the `KIRORA_API_KEY` key and the right
-workspace.
-
-An agent key can read and draft. A person does the rest in the Kirora dashboard:
+Don't pass `--profile` or set `KIRORA_PROFILE`, which win over it (see
+[Credentials](#credentials)). Run `kirora whoami` first and check it reports the
+`KIRORA_API_KEY` key and the right workspace. An agent key reads and drafts; these codes
+mark a step a person does in the Kirora dashboard:
 
 | Code                                | Means                                                                                                                          |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -74,11 +72,9 @@ An agent key can read and draft. A person does the rest in the Kirora dashboard:
 | `SCOPE_MISSING` (403)               | The key lacks the scope in `details.requiredScope`.                                                                            |
 | `AGENT_CONFIRMATION_REQUIRED` (409) | An agent wrote or edited this campaign or journey; a person confirms it before it sends, schedules or activates.               |
 
-What an agent key may hold and do: https://kirora.io/docs/api/reference/authentication#key-kinds.
-
-These are the system working, not something to fix: tell the user which step is theirs.
-Don't retry with another key or profile, and don't look for another command that does
-the same thing.
+Tell the user which step is theirs; don't retry with another key, profile or command.
+What an agent key may hold and do:
+https://kirora.io/docs/api/reference/authentication#key-kinds.
 
 ## Error codes
 
@@ -141,7 +137,7 @@ partner key act in one tenant.
 
 ## More
 
-- The CLI's docs: https://kirora.io/docs/sdks/cli.md
+- The CLI's docs, as Markdown: https://kirora.io/docs/sdks/cli.md
 - Every command, for agents: https://kirora.io/llms.txt
 - Kirora's MCP server, an alternative to the CLI for agents: https://kirora.io/docs/api/agents
 

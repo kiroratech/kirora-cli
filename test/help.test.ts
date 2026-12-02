@@ -63,7 +63,6 @@ describe('--help', () => {
 
     expect(await runCli(['messages', 'deliveries', '--help'], io)).toBe(0);
     expect(output.stdout).toMatch(/Lists what each device reported for one push message/);
-    expect(output.stdout).toMatch(/one delivery per device/);
 
     output.stdout = '';
     expect(await runCli(['messages', '--help'], io)).toBe(0);

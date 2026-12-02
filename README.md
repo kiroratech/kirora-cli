@@ -113,8 +113,7 @@ kirora transactional send --idempotency-key code-481920 --dry-run -d '{
 ```
 
 `sms.senderId` picks the sender or sender group; it's needed only when the workspace
-has more than one. A number
-that opted out is in `kirora suppressions list --channel sms`.
+has more than one. A number that opted out is in `kirora suppressions list --channel sms`.
 
 ### Test a local webhook handler
 
@@ -247,10 +246,8 @@ The [CLI skill](skills/kirora-cli/SKILL.md) describes commands, retry keys, erro
 and deletion rules. Use `commands` for JSON discovery and `--help` for command-specific
 requirements. See [agent setup](docs/usage.md#ai-agents).
 
-Give an agent its own **agent key** in `KIRORA_API_KEY`, with no profile set. It can
-read and draft; sends, publishing and contact changes stay with a person, and the
-agent gets `AGENT_KEY_REFUSED`, `SCOPE_MISSING` or `AGENT_CONFIRMATION_REQUIRED` for
-them. See [key kinds](https://kirora.io/docs/api/reference/authentication#key-kinds).
+Give an agent its own agent key in `KIRORA_API_KEY`: it reads and drafts, and a person
+sends and publishes. See the skill's [agent keys](skills/kirora-cli/SKILL.md#agent-keys).
 
 ## Development
 
