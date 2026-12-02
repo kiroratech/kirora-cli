@@ -17,6 +17,9 @@ Generated from [kiroratech/openapi@3e9f5e1](https://github.com/kiroratech/openap
 
 ### Added
 
+- The skill and `llms.txt` cover agent keys: which codes mean a person's step
+  (`AGENT_KEY_REFUSED`, `SCOPE_MISSING`, `AGENT_CONFIRMATION_REQUIRED`), and not to set a
+  profile for the agent. Both link to the CLI docs, Kirora's `llms.txt` and the MCP server.
 - SMS: `kirora sms-senders`, `sms-sender-groups` and `sms-connections` list and get the
   workspace's SMS senders, sender groups and providers. Transactional sends take `sms` and
   can go `to` a `phone` in `--data`.
