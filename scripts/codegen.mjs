@@ -2,7 +2,9 @@
  * Generates the CLI's commands (src/operations.ts and .json) and the skill's
  * reference pages from the Kirora OpenAPI spec pinned in spec/source.json. With
  * --check, fails instead if they are out of date. A path argument or
- * KIRORA_OPENAPI_SPEC uses that spec instead of the pinned one.
+ * KIRORA_OPENAPI_SPEC uses that spec instead of the pinned one. It stops when a command
+ * or flag in src/operations.json would go away; --allow-breaking lets it, for a release
+ * that means to break scripts.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -14,9 +16,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 
+const SITE = 'https://kirora.io';
 const args = process.argv.slice(2);
 const check = args.includes('--check');
-const specArg = args.find((arg) => arg !== '--check') ?? process.env.KIRORA_OPENAPI_SPEC;
+const allowBreaking = args.includes('--allow-breaking');
+const specArg =
+  args.find((arg) => !arg.startsWith('--')) ?? process.env.KIRORA_OPENAPI_SPEC;
 const source = JSON.parse(
   readFileSync(new URL('../spec/source.json', import.meta.url), 'utf8'),
 );
@@ -29,7 +34,10 @@ const cacheDir = new URL('../node_modules/.cache/kirora-openapi/', import.meta.u
 const cached = new URL(`${source.sha256}.json`, cacheDir);
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
-const cachedText = existsSync(cached) ? readFileSync(cached, 'utf8') : undefined;
+/** A file's text, or undefined when there is no such file. */
+const readIfExists = (url) => (existsSync(url) ? readFileSync(url, 'utf8') : undefined);
+
+const cachedText = readIfExists(cached);
 let specText;
 let downloaded = false;
 if (specArg !== undefined) {
@@ -42,7 +50,9 @@ if (specArg !== undefined) {
   specText = await response.text();
   downloaded = true;
 }
-const spec = JSON.parse(specText);
+// The spec's links to the docs start at the site root: make them whole, so they work in
+// a terminal and in the skill's pages.
+const spec = JSON.parse(specText.replaceAll('](/docs/', `](${SITE}/docs/`));
 const sha256 = hash(specText);
 if (
   specArg === undefined &&
@@ -58,7 +68,7 @@ if (downloaded) {
 }
 const specName = specArg ?? source.url;
 const REFERENCES = '../skills/kirora-cli/references/';
-const API_REFERENCE = 'https://kirora.io/docs/api/reference/';
+const API_REFERENCE = `${SITE}/docs/api/reference/`;
 
 // Flags every command has already, which an API field can't take as its own.
 const GLOBAL_FLAGS = new Set([
@@ -81,9 +91,16 @@ const FLAG_ALIASES = {
   renderTemplate: { version: 'template-version' },
   restoreTemplateVersion: { version: 'template-version' },
 };
-// Subcommand names for operations whose derived name would clash, by operationId.
+// Subcommand names set by hand, by operationId: where the derived name would clash, or
+// would rename a command people already run when the spec adds an operation beside it.
 const ACTION_ALIASES = {
   deleteContacts: 'delete-many',
+  // Every goal's metrics; `metrics <id>` stays one goal's.
+  listConversionGoalMetrics: 'list-metrics',
+  // Sends by template, beside the delivery statistics `reports transactional` has
+  // always printed; derived, the two would become `transactional get` and `list`.
+  getTransactionalReport: 'transactional',
+  listTransactionalMessageReports: 'transactional-messages',
 };
 
 /** The schema a `$ref` points to, with any keys written beside the `$ref` over it. */
@@ -513,6 +530,35 @@ for (const [table, entries] of Object.entries({ FLAG_ALIASES, ACTION_ALIASES }))
 }
 if (problems.length > 0) fail(`These commands would clash:\n${problems.join('\n')}`);
 
+// Every command and flag scripts can run today, so a spec change can't take one away
+// unnoticed. ACTION_ALIASES and FLAG_ALIASES keep a name.
+const operationsUrl = new URL('../src/operations.json', import.meta.url);
+const currentJson = readIfExists(operationsUrl);
+const invocations = (resources) =>
+  new Set(
+    resources.flatMap(({ name, operations }) =>
+      operations.flatMap(({ action, query, body }) => [
+        `kirora ${name} ${action}`,
+        ...[...query, ...(body ?? [])].map(
+          ({ flag }) => `kirora ${name} ${action} --${flag}`,
+        ),
+      ]),
+    ),
+  );
+const kept = invocations(output);
+const gone = [...invocations(JSON.parse(currentJson ?? '[]'))].filter(
+  (each) => !kept.has(each),
+);
+if (gone.length > 0) {
+  const list = `These would no longer work:\n${gone.join('\n')}`;
+  if (!allowBreaking) {
+    fail(
+      `${list}\nKeep each with ACTION_ALIASES or FLAG_ALIASES, or pass --allow-breaking.`,
+    );
+  }
+  process.stderr.write(`${list}\n`);
+}
+
 const json = `${JSON.stringify(output, null, 2)}\n`;
 const outputs = new Map([
   [
@@ -543,7 +589,8 @@ if (check) {
   const stale = [...outputs]
     .filter(([path, content]) => {
       const url = new URL(path, import.meta.url);
-      return !existsSync(url) || readFileSync(url, 'utf8') !== content;
+      const before = url.href === operationsUrl.href ? currentJson : readIfExists(url);
+      return before !== content;
     })
     .map(([path]) => path)
     .concat(leftover)

@@ -8,7 +8,7 @@ A push project is a product whose iOS, Android and web apps receive push, with w
 
 List push projects. `GET /v1/push-projects`, needs `push:read`.
 
-Lists the workspace's push projects. Each project groups the iOS, Android and web apps of one product, with whether any can send (`ready`). Rules that ask whether a contact is reachable by push name a project. Credentials are described, never returned.
+Lists the workspace's push projects, each grouping the iOS, Android and web apps of one product. See [Push notifications](https://kirora.io/docs/api/push#list-push-projects).
 
 - `--paginate` follows every page and prints one JSON item per line.
 

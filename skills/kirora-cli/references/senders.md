@@ -8,7 +8,7 @@ A sender is a From address the workspace has saved, on one of its sending domain
 
 List senders. `GET /v1/senders`, needs `domains:read`.
 
-The workspace's saved From addresses, the default first, then by name, so an integration or agent picks a From that can send rather than guessing one. `domainVerified` says whether the email can send today; a domain that lost verification leaves its senders listed but false. `from` is the string an email's `from` takes. Senders are added and changed in the dashboard.
+Lists the workspace's saved From addresses, the default first, so an integration can pick one that can send. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#list-senders).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/listSenders

@@ -8,7 +8,7 @@ An asset is an image you upload for a template's image blocks, served from a pub
 
 Delete an asset. `DELETE /v1/assets/{id}`, needs `templates:write`.
 
-Removes the image from the library and deletes its file, which frees its bytes from the storage limit. Email loads an image from its address, so deletion is refused with 409 `IN_USE` while a template (its draft or any published version), a shared block, a campaign or journey in any status, a journey enrollment in progress, an unsent transactional message, or the workspace brand uses it. `details` is the `AssetUsage` of `GET /v1/assets/{id}/usage`, each use with `locked`: true where no edit or delete can free the image (a sent campaign keeps it for as long as the campaign exists), false where changing or removing that use frees it. An image in use stays, and counts toward storage, until nothing uses it. Uses are found by the image id in the address, including inside raw HTML and CSS. Messages already sent with inline content through the API cannot be checked. The check is not serialised against saves: a save landing within milliseconds of the delete can still reference the removed image. Agent keys may delete images.
+Removes an image from the library and frees its storage. Refused with 409 `IN_USE` while any template, block, campaign, journey or the workspace brand uses it. See [Templates](https://kirora.io/docs/api/templates#delete-an-asset).
 
 - Without a terminal it needs `--yes`: only for a deletion the user asked for.
 
@@ -20,14 +20,14 @@ API reference: https://kirora.io/docs/api/reference/deleteAsset
 
 Copy an image into the library. `POST /v1/assets/import`, needs `templates:write`.
 
-Copies the image at a public address into this workspace, checked as an upload is (PNG, JPEG or GIF, at most 2 MB and 25 megapixels), so an email never depends on another site keeping it: images hosted where your email was made before, a logo from your site, or a video block's thumbnail (a YouTube or Vimeo page's address copies its thumbnail). Only public addresses are reached; anything that is not such an image is a 400.
+Copies the image at a public address into the workspace library, checked as an upload is, and returns its new `url`. See [Templates](https://kirora.io/docs/api/templates#copy-an-image-into-the-library).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
 
 | Flag | |
 | --- | --- |
-| `--url <url>` | **Required.** A public PNG, JPEG or GIF of at most 2 MB, such as a logo on your current site; or a YouTube or Vimeo video page, whose thumbnail is copied. |
+| `--url <url>` | **Required.** A public PNG, JPEG or GIF of at most 2 MB, or a YouTube or Vimeo video page. |
 | `--name <value>` | The name the library shows, up to 200 characters; the file's name when omitted. |
 
 ```text
@@ -42,7 +42,7 @@ API reference: https://kirora.io/docs/api/reference/importAsset
 
 List assets. `GET /v1/assets`, needs `templates:read`.
 
-Lists the files uploaded or copied into this workspace for email content, newest first; `query` matches part of the name or the file name. Place one in a template by its `url`.
+Lists the files uploaded or copied into this workspace for email content, newest first; `query` matches part of the name or the file name. Place one in a template by its `url`. See [Templates](https://kirora.io/docs/api/templates#list-assets).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -60,7 +60,7 @@ API reference: https://kirora.io/docs/api/reference/listAssets
 
 Rename an asset. `PATCH /v1/assets/{id}`, needs `templates:write`.
 
-Changes the name the library shows. The file, its `filename` and its `url` stay as they are, so emails using it are unaffected.
+Changes the name the library shows. The file, its `filename` and its `url` stay as they are, so emails using it are unaffected. See [Templates](https://kirora.io/docs/api/templates#rename-an-asset).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 
@@ -80,7 +80,7 @@ API reference: https://kirora.io/docs/api/reference/updateAsset
 
 Upload an image. `POST /v1/assets`, needs `templates:write`.
 
-Uploads one PNG, JPEG or GIF of at most 2 MB and 25 megapixels for image blocks, as a multipart part named `file`, with an optional `name` for the library (the file's name otherwise). The request sample shows a complete upload. The returned `url` is public and stable, so it can go straight into a template. A retry with the same `Idempotency-Key` and the same file replays the first response; a different file under that key is 409 `IDEMPOTENCY_KEY_REUSED`.
+Uploads one PNG, JPEG or GIF image to the workspace library and returns its public `url`, ready to place in a template. See [Templates](https://kirora.io/docs/api/templates#upload-an-image).
 
 - `--idempotency-key`: reuse the same key to retry safely.
 
@@ -97,7 +97,7 @@ API reference: https://kirora.io/docs/api/reference/uploadAsset
 
 Retrieve an asset's usage. `GET /v1/assets/{id}/usage`, needs `templates:read`.
 
-Everything whose content contains the file's address, found by the asset id it carries, so raw HTML, CSS `url(...)` and addresses with a query string count: templates (the draft or any published version), shared blocks, campaigns and journeys in any status, journey enrollments in progress, unsent transactional messages, and the workspace brand, each list at most 50 long, with `hasMore` when one is longer. Deleting the asset is refused while any of these is listed. Each entry says whether it is `locked`: one that no edit or delete can free (a sent campaign, an ended journey, enrollments under way, a message about to go) keeps the image, and its bytes count toward storage, until that use ends, if ever.
+Lists where an asset is used across templates, shared blocks, campaigns, journeys and the workspace brand. Deleting the asset is refused while any use is listed. See [Templates](https://kirora.io/docs/api/templates#retrieve-an-assets-usage).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getAssetUsage

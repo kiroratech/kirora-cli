@@ -249,6 +249,11 @@ pnpm codegen:check
 update them together. To use a local spec, run `pnpm codegen path/to/openapi.json` or
 set `KIRORA_OPENAPI_SPEC`.
 
+Codegen stops if a spec change would rename or remove a command or flag people already
+run, and lists them. Keep a name with `ACTION_ALIASES` or `FLAG_ALIASES` in
+`scripts/codegen.mjs`, or run `pnpm codegen --allow-breaking` when the break is meant
+(and note it in the changelog).
+
 For read-only checks against staging, set `KIRORA_SMOKE_API_KEY` and optionally
 `KIRORA_SMOKE_API_URL`, then run `pnpm smoke`. Pass `--verbose` to see each command's
 output. The smoke test uses a temporary config directory; it still makes real API calls.

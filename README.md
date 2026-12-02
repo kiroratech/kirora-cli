@@ -1,6 +1,7 @@
 # Kirora CLI
 
-Manage contacts, send messages, and test Kirora webhooks from your terminal.
+Manage contacts, send email, push and SMS messages, and test Kirora webhooks from your
+terminal.
 Use the CLI for local development, shell scripts, and CI.
 
 [Quick start](#quick-start) · [Examples](#examples) ·
@@ -97,6 +98,23 @@ generated keys do not deduplicate your retries.
 Transactional sends ignore marketing preferences but respect suppressions. Use them
 for receipts, password resets, and similar messages. Agent keys cannot send them.
 
+### Send a text message
+
+Connect an SMS provider in the Kirora dashboard first; `kirora sms-connections list`
+and `kirora sms-senders list` show what the workspace has. Then send to a phone number
+in E.164 form:
+
+```sh
+kirora transactional send --idempotency-key code-481920 --dry-run -d '{
+  "to": { "phone": "+14155550100" },
+  "sms": { "body": "Your code is {{ data.code }}" },
+  "data": { "code": "481920" }
+}'
+```
+
+`sms.senderId` picks the sender or sender group; it's needed only when the workspace
+has more than one. A number that opted out is in `kirora suppressions list --channel sms`.
+
 ### Test a local webhook handler
 
 Start your handler at `http://localhost:3000/webhooks`. In **Terminal 1**, use a
@@ -134,13 +152,14 @@ kirora contacts --help
 kirora contacts identify --help
 ```
 
-| Task                              | Where to start                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Manage contacts and lists         | [Contacts](skills/kirora-cli/references/contacts.md), [lists](skills/kirora-cli/references/lists.md)           |
-| Prepare and send campaigns        | [Campaigns](skills/kirora-cli/references/campaigns.md), [templates](skills/kirora-cli/references/templates.md) |
-| Track events and inspect delivery | [Events](skills/kirora-cli/references/events.md), [messages](skills/kirora-cli/references/messages.md)         |
-| Inspect sending performance       | [Reports](skills/kirora-cli/references/reports.md)                                                             |
-| Manage partner tenants            | [Workspaces](skills/kirora-cli/references/workspaces.md)                                                       |
+| Task                              | Where to start                                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Manage contacts and lists         | [Contacts](skills/kirora-cli/references/contacts.md), [lists](skills/kirora-cli/references/lists.md)                       |
+| Prepare and send campaigns        | [Campaigns](skills/kirora-cli/references/campaigns.md), [templates](skills/kirora-cli/references/templates.md)             |
+| Track events and inspect delivery | [Events](skills/kirora-cli/references/events.md), [messages](skills/kirora-cli/references/messages.md)                     |
+| Inspect sending performance       | [Reports](skills/kirora-cli/references/reports.md)                                                                         |
+| Check SMS setup                   | [SMS senders](skills/kirora-cli/references/sms-senders.md), [connections](skills/kirora-cli/references/sms-connections.md) |
+| Manage partner tenants            | [Workspaces](skills/kirora-cli/references/workspaces.md)                                                                   |
 
 `kirora commands` prints the command tree as JSON. The
 [resource references](skills/kirora-cli/references/) cover the generated API commands.
@@ -226,6 +245,9 @@ JSON-only. It cannot be combined with `--paginate`. See the
 The [CLI skill](skills/kirora-cli/SKILL.md) describes commands, retry keys, errors,
 and deletion rules. Use `commands` for JSON discovery and `--help` for command-specific
 requirements. See [agent setup](docs/usage.md#ai-agents).
+
+Give an agent its own agent key in `KIRORA_API_KEY`: it reads and drafts, and a person
+sends and publishes. See the skill's [agent keys](skills/kirora-cli/SKILL.md#agent-keys).
 
 ## Development
 

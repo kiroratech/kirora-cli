@@ -8,7 +8,7 @@ Embed sessions let a partner's customers use Kirora's segment and email builders
 
 Create an embed session. `POST /v1/embed-sessions`, needs `embed:write`.
 
-Creates an embed session for one tenant. Partner keys only, from your server, with `Kirora-Workspace` naming the tenant. Returns a token the embedded segment and email builders send as `Authorization: Bearer es_…` for 15 minutes; the SDK asks your server for a new one before it expires. The key must have `allowedOrigins`, and a session is refused with 403 `EMBED_ORIGIN_NOT_ALLOWED` from any other origin. A session lets the chosen builders read what they need, render previews, count audiences, upload images and, when `testSendTo` lists addresses, send test emails to those addresses only. It never saves, publishes or sends anything else; your server saves what the builders return. It sees masked attributes as a member does, and attribute values and event property samples only with `includeAttributeValues`. Revoking the key ends every session it minted. Use a new `Idempotency-Key` for each session: a repeat with the same key within 24 hours returns the first session again, whose token may have expired.
+Creates a short-lived token that lets the embedded segment and email builders act for one tenant. Partner keys only. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#create-an-embed-session).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.

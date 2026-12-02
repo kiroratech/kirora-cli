@@ -8,7 +8,7 @@ A tag is a label on campaigns, journeys, segments and templates, such as "Black 
 
 Create a tag. `POST /v1/tags`, needs `tags:write`.
 
-Creates a tag ahead of use. Naming a tag in `tags` on a campaign, journey, segment or template also creates it, so this is only needed to prepare a set of tags. Names are unique within the workspace ignoring case: "black friday" is taken by "Black Friday" (409 `ALREADY_EXISTS`). Agent keys may manage tags: a label sends nothing.
+Creates a tag ahead of use. Naming a tag on a campaign, journey, segment or template also creates it. See [Contacts](https://kirora.io/docs/api/contacts#create-a-tag).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
@@ -29,7 +29,7 @@ API reference: https://kirora.io/docs/api/reference/createTag
 
 Delete a tag. `DELETE /v1/tags/{id}`, needs `tags:write`.
 
-Deletes the tag and takes it off every item; the items themselves are kept. Refused with 409 `IN_USE` while a rule names it (a segment, campaign audience, journey, goal, or a block condition in a design), since the rule would then match nobody. `details.usedBy` lists the first 50 of each kind (`segments`, `campaigns`, `journeys`, `goals`, `templates`, `sharedBlocks`), with `hasMore` when a kind holds more. Merge it into another tag instead to keep those rules working.
+Deletes a tag and takes it off every item; the items themselves are kept. Refused while a rule names it. See [Contacts](https://kirora.io/docs/api/contacts#delete-a-tag).
 
 - Without a terminal it needs `--yes`: only for a deletion the user asked for.
 
@@ -41,7 +41,7 @@ API reference: https://kirora.io/docs/api/reference/deleteTag
 
 List tags. `GET /v1/tags`, needs `tags:read`.
 
-Returns the workspace's tags sorted by name (ignoring case), each with how many campaigns, journeys, segments and templates carry it. Results are cursor-paginated: pass `meta.pagination.nextCursor` back as `cursor` until it comes back `null`. The cursor is opaque — do not construct or parse one.
+Lists the workspace's tags by name, each with how many campaigns, journeys, segments and templates carry it. See [Contacts](https://kirora.io/docs/api/contacts#list-tags).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -59,7 +59,7 @@ API reference: https://kirora.io/docs/api/reference/listTags
 
 Merge a tag into another. `POST /v1/tags/{id}/merge`, needs `tags:write`.
 
-Moves every item carrying this tag onto `targetTagId`, then deletes this tag, in one step: how "BF" and "Black Friday" become one. An item already carrying both keeps one. Rules that name this tag (segments, campaign audiences, journey filters, goal populations, block conditions in designs) are pointed at the target in the same step, so a rule that named either tag now matches the items of both. Since that can change who a rule reaches, an agent key is refused with 403 `AGENT_KEY_REFUSED` when a rule names either tag. Merging a tag into itself is refused with 400.
+Moves every item carrying this tag onto `targetTagId`, then deletes this tag, so two tags become one. See [Contacts](https://kirora.io/docs/api/contacts#merge-a-tag-into-another).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
@@ -80,7 +80,7 @@ API reference: https://kirora.io/docs/api/reference/mergeTags
 
 Rename a tag. `PATCH /v1/tags/{id}`, needs `tags:write`.
 
-Renames the tag on every item that carries it. A name another tag holds, ignoring case, is refused with 409 `ALREADY_EXISTS`: merge the two instead.
+Renames the tag on every item that carries it. A name another tag holds, ignoring case, is refused with 409 `ALREADY_EXISTS`: merge the two instead. See [Contacts](https://kirora.io/docs/api/contacts#rename-a-tag).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 
