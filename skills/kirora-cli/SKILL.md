@@ -2,7 +2,8 @@
 name: kirora-cli
 description: >
   Run the Kirora API from a shell with the `kirora` CLI: contacts, lists, segments,
-  events, campaigns, journeys, templates, transactional email, webhooks and reports. Use
+  events, campaigns, journeys, templates, transactional email and SMS, webhooks and
+  reports. Use
   when the user wants Kirora commands run in a terminal, a script or CI, or wants to watch
   Kirora's webhooks locally. Load it before running `kirora`: it holds the rules that keep
   a command from failing, prompting, or deleting by accident.
@@ -115,6 +116,7 @@ partner key act in one tenant.
 | A delete run without `--yes` failing                               | That's the guard; add `--yes` only for a deletion the user asked for                                                                                            |
 | `withinDays` in a segment rule or a funnel                         | A window is `{ "value": 90, "unit": "days" }` (unit: seconds, minutes, hours or days): `within` in a rule, `conversionWindow` in `reports funnel`'s `--data`    |
 | Clearing a field with `0`, `""` or by leaving the flag out         | A field the API lets be null has `--no-<flag>`, which sends null: `kirora journeys update <id> --no-min-hours-between-sends`                                    |
+| `--sent true` or `--archived false`                                | Yes/no filters are switches: `--sent` for true, `--no-sent` for false                                                                                           |
 
 ## Patterns
 

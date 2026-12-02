@@ -8,7 +8,7 @@ The message log holds every message Kirora sent or tried to send, from campaigns
 
 Retrieve a message's content. `GET /v1/messages/{id}/content`, needs `messages:read`.
 
-Returns the subject, preview text, sender and body (or the push content) of a transactional send as it was accepted; merge tags appear unrendered. Kept for the workspace retention period, 30 days by default, and not kept once sent for a `sensitive` send: that, and expired content, return 404 `CONTENT_NOT_RETAINED`. So does a campaign or journey message, whose content is the campaign's or the journey version's: read it there.
+Returns the content of a transactional send as it was accepted, with merge tags unrendered. See [Message log and exports](https://kirora.io/docs/api/messages#retrieve-a-messages-content).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getMessageContent
@@ -18,7 +18,7 @@ API reference: https://kirora.io/docs/api/reference/getMessageContent
 
 List a push message's deliveries. `GET /v1/messages/{id}/deliveries`, needs `messages:read`.
 
-Lists what each device reported for one push message: any message whose `channel` is `push`, from a campaign, a journey or a transactional send. A push reaches every ready installation of the contact, so a message has one delivery per device. `accepted`: Apple, Google or the browser's push service took it, which is not proof the device showed it. `invalid`: the device is gone and its installation was retired. `rejected`: refused, often the app's key or a payload the provider would not take. `retryable`: will be tried again. `unknown`: the provider may have taken it, so it is not resent. `skipped`: not attempted, as when the app's key was refused for another device of the same app. `pending` and `started` are still in flight. Any other message returns 404 `NOT_FOUND`: a missing one says `Message not found`, and one on another channel names it in `details.channel` (an email's delivery events are on the message itself).
+Lists what each device reported for one push message, one delivery per device. See [Push notifications](https://kirora.io/docs/api/push#list-a-push-messages-deliveries).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -35,7 +35,7 @@ API reference: https://kirora.io/docs/api/reference/listMessageDeliveries
 
 Export sent messages as CSV. `POST /v1/messages/exports`, needs `messages:read`.
 
-Queues a CSV of the message log. The body takes the filters of `GET /v1/messages` (`status`, `channel`, `recipient`, `query`, `messageType`, `campaignId`, `journeyId`, `stepId`, `templateId`, `correlationId`, `createdAfter`, `createdBefore`; not `opened` or `clicked`) and applies them the same way; send `{}` for every message. A filter matching no message is refused with `NOTHING_TO_EXPORT`. The file is generated in the background: poll the export until `status` is `ready`, then download it. Any key of the workspace with `messages:read` can read the export.
+Queues a CSV export of the message log, filtered the same way as listing messages. See [Message log and exports](https://kirora.io/docs/api/messages#export-sent-messages-as-csv).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
@@ -43,7 +43,7 @@ Queues a CSV of the message log. The body takes the filters of `GET /v1/messages
 | Flag | |
 | --- | --- |
 | `--status <value>` | Only messages in this status. One of `queued`, `sending`, `skipped`, `sent`, `failed`, `delivered`, `bounced`, `complained`. |
-| `--channel <value>` | Only messages on this channel. One of `email`, `push`. |
+| `--channel <value>` | Only messages on this channel. One of `email`, `push`, `sms`. |
 | `--recipient <value>` | The exact address the message went to. |
 | `--query <value>` | Part of the recipient's email address or name, matched against the contact the message went to. |
 | `--message-type <value>` | Only messages of this type: `marketing` or `transactional`. One of `marketing`, `transactional`. |
@@ -54,6 +54,8 @@ Queues a CSV of the message log. The body takes the filters of `GET /v1/messages
 | `--correlation-id <id>` | Only the transactional sends that carried this `correlationId`. |
 | `--created-after <date-time>` | Only messages accepted at or after this time (inclusive). |
 | `--created-before <date-time>` | Only messages accepted before this time (exclusive). |
+| `--counted-after <date-time>` | Only messages the send reports count at or after this time (inclusive). |
+| `--counted-before <date-time>` | Only messages the send reports count before this time (exclusive), in the same sense. |
 
 ```text
 Examples:
@@ -67,7 +69,7 @@ API reference: https://kirora.io/docs/api/reference/createMessageExport
 
 Download a message export. `GET /v1/messages/exports/{id}/download`, needs `messages:read`.
 
-Downloads a ready export as a CSV file, one row per message, newest first. Returns `409 EXPORT_UNAVAILABLE` until the export is ready and `410 EXPORT_UNAVAILABLE` once it has expired.
+Downloads a ready export as a CSV file, one row per message, newest first. Returns `409 EXPORT_UNAVAILABLE` until the export is ready and `410 EXPORT_UNAVAILABLE` once it has expired. See [Message log and exports](https://kirora.io/docs/api/messages#download-a-message-export).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/downloadMessageExport
@@ -77,7 +79,7 @@ API reference: https://kirora.io/docs/api/reference/downloadMessageExport
 
 Retrieve a message export. `GET /v1/messages/exports/{id}`, needs `messages:read`.
 
-Returns a message export's progress: `queued`, `generating`, then `ready` or `failed`. A ready file is kept until `expiresAt`, after which the export reads `expired`. A failed export says why in `failureCode`: `EXPORT_TOO_LARGE` (narrow the filters) or `GENERATION_FAILED`.
+Returns the progress of a message export, from `queued` to `ready`. See [Message log and exports](https://kirora.io/docs/api/messages#retrieve-a-message-export).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getMessageExport
@@ -87,7 +89,7 @@ API reference: https://kirora.io/docs/api/reference/getMessageExport
 
 Retrieve an outbound message. `GET /v1/messages/{id}`, needs `messages:read`.
 
-Returns any outbound message in the message log, whatever its source and status, as the log lists it.
+Returns any outbound message in the message log, whatever its source and status, as the log lists it. See [Message log and exports](https://kirora.io/docs/api/messages#retrieve-an-outbound-message).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getMessage
@@ -97,7 +99,7 @@ API reference: https://kirora.io/docs/api/reference/getMessage
 
 List outbound messages. `GET /v1/messages`, needs `messages:read`.
 
-Lists the workspace message log: one row per outbound message from campaigns, journeys and transactional sends, newest first, whether it was sent, is still queued, or was skipped or failed. `campaign` and `journey` say where a row came from (neither, for a transactional send), and `bounce`, `failure` or `skip` what became of it.
+Lists the workspace message log, one row per outbound message from campaigns, journeys and transactional sends, newest first. See [Message log and exports](https://kirora.io/docs/api/messages#list-outbound-messages).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -106,7 +108,7 @@ Lists the workspace message log: one row per outbound message from campaigns, jo
 | `--limit <number>` | How many items a page holds: 1 to 100, 20 by default. |
 | `--cursor <cursor>` | Where the page starts: the previous page's `meta.pagination.nextCursor`. Omit it for the first page, and send the same filters with it. |
 | `--status <value>` | Only messages in this status. One of `queued`, `sending`, `skipped`, `sent`, `failed`, `delivered`, `bounced`, `complained`. |
-| `--channel <value>` | Only messages on this channel. One of `email`, `push`. |
+| `--channel <value>` | Only messages on this channel. One of `email`, `push`, `sms`. |
 | `--recipient <value>` | The exact address the message went to. |
 | `--query <value>` | Part of the recipient's email address or name, matched against the contact the message went to. |
 | `--message-type <value>` | Only messages of this type: `marketing` or `transactional`. One of `marketing`, `transactional`. |
@@ -115,14 +117,16 @@ Lists the workspace message log: one row per outbound message from campaigns, jo
 | `--step-id <id>` | With `journeyId`, only messages from the journey's step with this id, in every version of its steps. |
 | `--template-id <id>` | Only transactional sends from this stored template; no other message records one. |
 | `--correlation-id <id>` | Only the transactional sends that carried this `correlationId`. |
-| `--sent <value>` | `true`: handed to the provider, whatever happened after; `false`: never sent (queued, failed before sending or skipped). One of `true`, `false`. |
-| `--delivered <value>` | `true`: delivery was confirmed, even if a complaint or bounce came later; `false`: never confirmed. One of `true`, `false`. |
-| `--bounced <value>` | `true`: a hard bounce was recorded, even if a complaint came later; `false`: none. A test send's acted-out bounce is no recorded bounce. One of `true`, `false`. |
-| `--complained <value>` | `true`: a complaint was recorded; `false`: none. A test send's acted-out complaint is no recorded complaint. One of `true`, `false`. |
-| `--opened <value>` | `true`: opened (or clicked) at least once; `false`: never. One of `true`, `false`. |
-| `--clicked <value>` | `true`: a link clicked at least once; `false`: never. One of `true`, `false`. |
+| `--sent`, `--no-sent` | `true`: handed to the provider, whatever happened after; `false`: never sent (queued, failed before sending or skipped). |
+| `--delivered`, `--no-delivered` | `true`: delivery was confirmed, even if a complaint or bounce came later; `false`: never confirmed. |
+| `--bounced`, `--no-bounced` | `true`: a hard bounce was recorded, even if a complaint came later; `false`: none. A test send's acted-out bounce is no recorded bounce. |
+| `--complained`, `--no-complained` | `true`: a complaint was recorded; `false`: none. A test send's acted-out complaint is no recorded complaint. |
+| `--opened`, `--no-opened` | `true`: opened (or clicked) at least once; `false`: never. |
+| `--clicked`, `--no-clicked` | `true`: a link clicked at least once; `false`: never. |
 | `--created-after <date-time>` | Only messages accepted at or after this time (inclusive). |
 | `--created-before <date-time>` | Only messages accepted before this time (exclusive). |
+| `--counted-after <date-time>` | Only messages the send reports count at or after this time (inclusive). |
+| `--counted-before <date-time>` | Only messages the send reports count before this time (exclusive), in the same sense. |
 
 ```text
 API reference: https://kirora.io/docs/api/reference/listMessages

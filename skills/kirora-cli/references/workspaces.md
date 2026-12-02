@@ -8,7 +8,7 @@ Partner workspaces let a platform offer messaging to its own customers, one work
 
 Cancel a tenant workspace's deletion. `POST /v1/workspaces/{externalId}/cancel-deletion`, needs `workspaces:manage`.
 
-Cancels a tenant workspace's pending deletion, keeping the workspace. Partner keys only. New sends work again; messages skipped while it was being deleted are not sent.
+Cancels a tenant workspace's pending deletion, keeping the workspace. Partner keys only. New sends work again; messages skipped while it was being deleted are not sent. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#cancel-a-tenant-workspaces-deletion).
 
 - `--idempotency-key`: reuse the same key to retry safely.
 
@@ -20,7 +20,7 @@ API reference: https://kirora.io/docs/api/reference/cancelWorkspaceDeletion
 
 Create a tenant workspace. `POST /v1/workspaces`, needs `workspaces:manage`.
 
-Creates a child workspace for one tenant of your product, identified by your own `externalId`, so you never need to store ours. Partner keys only. From then on, any `/v1` call with the header `Kirora-Workspace: <externalId>` acts in that workspace with your key: load its contacts, verify its sending domain, send. The workspace has no members and bills to your account. A repeated `externalId` is 409 `ALREADY_EXISTS`. While your own workspace is being deleted this is 403 `WORKSPACE_DELETION_PENDING`; cancel the deletion to create workspaces again.
+Creates a child workspace for one tenant of your product, identified by your own `externalId`. Partner keys only. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#create-a-tenant-workspace).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
@@ -31,6 +31,7 @@ Creates a child workspace for one tenant of your product, identified by your own
 | `--external-id <id>` | **Required.** Your own id for the tenant (up to 128 letters, digits, `.`, `:`, `_`, `-`); unique among your workspaces. |
 | `--country <value>` | **Required.** Two-letter ISO 3166-1 country code. |
 | `--timezone <value>` | IANA timezone, such as `Europe/Berlin`. |
+| `--currency <value>` | ISO 4217, the currency the tenant prices in; its revenue totals convert into it. Omitted: the country's. |
 | `--website <url>`, `--no-website` (clears it) | The business's website. |
 | `--mail-kind <value>`, `--no-mail-kind` (clears it) | What the workspace sends. One of `marketing`, `transactional`, `both`. |
 | `--contact-opt-in <value>`, `--no-contact-opt-in` (clears it) | How its contacts agreed to hear from it: a signup form, checkout, an app. |
@@ -38,7 +39,7 @@ Creates a child workspace for one tenant of your product, identified by your own
 ```text
 Examples:
   A workspace for one of your tenants:
-    $ kirora workspaces create -d '{"name":"Juniper Kitchen London","externalId":"tenant-lagos-01","country":"GB","timezone":"Europe/London"}'
+    $ kirora workspaces create -d '{"name":"Juniper Kitchen London","externalId":"tenant-london-01","country":"GB","timezone":"Europe/London"}'
 
 API reference: https://kirora.io/docs/api/reference/createWorkspace
 ```
@@ -47,7 +48,7 @@ API reference: https://kirora.io/docs/api/reference/createWorkspace
 
 Delete a tenant workspace. `DELETE /v1/workspaces/{externalId}`, needs `workspaces:manage`.
 
-Deletes a tenant workspace after a grace period. Partner keys only. Sending stops at once (403 `WORKSPACE_DELETION_PENDING`, queued messages skipped) and the status becomes `deleting`. At `deletesAt`, after the grace period, the workspace and everything in it (contacts, history, files, sending domains) is deleted for good. Cancel before then with `POST /v1/workspaces/{externalId}/cancel-deletion`. Asking twice keeps the first time. Unlike other deletes, this answers 200 with the workspace rather than 204: the deletion is deferred and can be cancelled, so the body shows `status: "deleting"` and the `deletesAt` to tell your customer.
+Deletes a tenant workspace and everything in it after a grace period, which you can cancel before then. Partner keys only. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#delete-a-tenant-workspace).
 
 - Without a terminal it needs `--yes`: only for a deletion the user asked for.
 
@@ -59,7 +60,7 @@ API reference: https://kirora.io/docs/api/reference/deleteWorkspace
 
 Retrieve a tenant workspace. `GET /v1/workspaces/{externalId}`, needs `workspaces:manage`.
 
-Returns a tenant workspace, looked up by your `externalId`. Partner keys only. A workspace another partner owns is 404, the same as one that does not exist.
+Returns a tenant workspace, looked up by your `externalId`. Partner keys only. A workspace another partner owns is 404, the same as one that does not exist. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#retrieve-a-tenant-workspace).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getWorkspace
@@ -69,7 +70,7 @@ API reference: https://kirora.io/docs/api/reference/getWorkspace
 
 List your tenant workspaces. `GET /v1/workspaces`, needs `workspaces:manage`.
 
-Lists your tenant workspaces, newest first. Partner keys only. Results are cursor-paginated: pass `meta.pagination.nextCursor` back as `cursor` until it comes back `null`.
+Lists your tenant workspaces, newest first. Partner keys only. Results are cursor-paginated: pass `meta.pagination.nextCursor` back as `cursor` until it comes back `null`. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#list-your-tenant-workspaces).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -86,7 +87,7 @@ API reference: https://kirora.io/docs/api/reference/listWorkspaces
 
 Resume a tenant workspace. `POST /v1/workspaces/{externalId}/resume`, needs `workspaces:manage`.
 
-Resumes a suspended tenant workspace, lifting the suspension. Partner keys only. Messages skipped while suspended are not sent again; send or schedule anew.
+Resumes a suspended tenant workspace, lifting the suspension. Partner keys only. Messages skipped while suspended are not sent again; send or schedule anew. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#resume-a-tenant-workspace).
 
 - `--idempotency-key`: reuse the same key to retry safely.
 
@@ -98,7 +99,7 @@ API reference: https://kirora.io/docs/api/reference/resumeWorkspace
 
 Suspend a tenant workspace. `POST /v1/workspaces/{externalId}/suspend`, needs `workspaces:manage`.
 
-Suspends a tenant workspace, stopping every send in it without touching your other tenants. Partner keys only. Sends, schedules, journey activations and transactional or push messages are refused with 403 `WORKSPACE_SUSPENDED`, and messages already queued are skipped rather than held, so resuming releases no backlog. Reading, editing and embed sessions keep working. Suspending twice keeps the first `suspendedAt`.
+Suspends a tenant workspace, stopping every send in it without touching your other tenants. Partner keys only. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#suspend-a-tenant-workspace).
 
 - `--idempotency-key`: reuse the same key to retry safely.
 
@@ -110,7 +111,7 @@ API reference: https://kirora.io/docs/api/reference/suspendWorkspace
 
 Update a tenant workspace. `PATCH /v1/workspaces/{externalId}`, needs `workspaces:manage`.
 
-Changes a tenant workspace's name, country or timezone; a field left out is unchanged. Partner keys only. The timezone decides local-time sends and report days.
+Changes a tenant workspace's name, country or timezone; a field left out is unchanged. Partner keys only. The timezone decides local-time sends and report days. See [Sending setup and partner workspaces](https://kirora.io/docs/api/sending-setup-and-partners#update-a-tenant-workspace).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 
@@ -119,6 +120,7 @@ Changes a tenant workspace's name, country or timezone; a field left out is unch
 | `--name <value>` |  |
 | `--country <value>` | Two-letter ISO 3166-1 country code. |
 | `--timezone <value>` | IANA timezone, such as `Europe/Berlin`. |
+| `--currency <value>` | ISO 4217; changing it reconverts every revenue total. |
 | `--website <url>`, `--no-website` (clears it) | The business's website. |
 | `--mail-kind <value>`, `--no-mail-kind` (clears it) | What the workspace sends. One of `marketing`, `transactional`, `both`. |
 | `--contact-opt-in <value>`, `--no-contact-opt-in` (clears it) | How its contacts agreed to hear from it: a signup form, checkout, an app. |

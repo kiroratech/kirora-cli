@@ -8,13 +8,13 @@ Attributes are the custom fields your contacts carry, such as `plan` or `orders`
 
 Describe an attribute key. `PUT /v1/attributes/{key}`, needs `attributes:write`.
 
-Sets what an attribute key means, in the workspace's words, or removes it with `null`. A key no contact carries yet may be described too; it shows in the key list once contacts carry it. An agent key may describe keys: nothing is sent or changed on a contact.
+Sets what an attribute key means, in the workspace's words, or removes it with `null`. See [Contacts](https://kirora.io/docs/api/contacts#describe-an-attribute-key).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 
 | Flag | |
 | --- | --- |
-| `--description <value>`, `--no-description` (clears it) | **Required.** What the key means, at most 255 characters: shown in the Data index's attribute list, and read by Kiro. `null` removes it. |
+| `--description <value>`, `--no-description` (clears it) | **Required.** What the key means, at most 255 characters: shown in the attribute list on the Data page, and read by Kiro. `null` removes it. |
 
 ```text
 Examples:
@@ -28,7 +28,7 @@ API reference: https://kirora.io/docs/api/reference/describeAttribute
 
 List contact attribute keys. `GET /v1/attributes`, needs `attributes:read`.
 
-Lists every attribute key your contacts carry, with its inferred type and how many contacts have it: the pickers for segment rules and merge tags. Read from an index up to five minutes old (a contact import refreshes it at once). A `list` key takes `contains`, `notContains`, `exists` and `notExists` in rules. `masked` says whether the workspace hides the key's values from members and embed sessions; an API key sees them either way. `description` is what an admin wrote the key means. `query` and `type` filter across every page; keys come in key order.
+Lists every attribute key your contacts carry, with its inferred type and how many contacts have it. See [Contacts](https://kirora.io/docs/api/contacts#list-contact-attribute-keys).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -47,7 +47,7 @@ API reference: https://kirora.io/docs/api/reference/listAttributes
 
 List the values of an attribute. `GET /v1/attributes/{key}/values`, needs `attributes:read`.
 
-Lists the distinct values contacts hold for one attribute key, with how many hold each, for value suggestions in rules; each member of a list counts on its own. The 100 most common only, from the same index as the key list. An API key always gets the values, a masked key's included. In the dashboard and in embed sessions (minted with `includeAttributeValues`), a masked key returns none.
+Lists the 100 most common values contacts hold for one attribute key, with how many hold each. See [Contacts](https://kirora.io/docs/api/contacts#list-the-values-of-an-attribute).
 
 - `--paginate` follows every page and prints one JSON item per line.
 

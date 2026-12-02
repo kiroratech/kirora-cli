@@ -8,7 +8,7 @@ A topic is a kind of marketing a contact can choose, such as product updates, an
 
 Create a topic. `POST /v1/topics`, needs `topics:write`.
 
-Creates a topic. Names are unique in the workspace (`409 ALREADY_EXISTS`). Topics let contacts choose what marketing they get, separately from lists. A campaign or journey send step with a `topicId` reaches a contact only if they have email or push consent and the topic reaches them: an `opt_out` topic reaches everyone who has not left it, an `opt_in` topic only those who joined. A contact leaves a topic from the unsubscribe link of any message sent on it; every change is recorded in the contact's consent changes.
+Creates a topic that contacts can choose to receive or leave, separately from lists. See [Contacts](https://kirora.io/docs/api/contacts#create-a-topic).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 - `--idempotency-key`: reuse the same key to retry safely.
@@ -31,7 +31,7 @@ API reference: https://kirora.io/docs/api/reference/createTopic
 
 Delete a topic. `DELETE /v1/topics/{id}`, needs `topics:write`.
 
-Deletes a topic. Refused with `409 IN_USE` while a campaign sends on it, and while rules name it, listed in `details`: campaigns not yet sent or cancelled whose rules or exclusions name it, or whose content has a block shown only to, or hidden from, its contacts (`details.campaigns`), goals not retired (`details.goals`), active or paused journeys (`details.journeys`), segments (`details.segments`), and templates (the draft or the published version) and shared blocks with such a block (`details.templates`, `details.sharedBlocks`), each listing up to 50, with `details.hasMore` when there are more. Ended journeys do not count. Consent changes keep its past changes. Every contact’s choices on the topic go with it, so agent keys are refused with 403.
+Deletes a topic and every contact's choices on it. Refused while a campaign sends on it or a rule names it. See [Contacts](https://kirora.io/docs/api/contacts#delete-a-topic).
 
 - Without a terminal it needs `--yes`: only for a deletion the user asked for.
 
@@ -43,7 +43,7 @@ API reference: https://kirora.io/docs/api/reference/deleteTopic
 
 Retrieve a topic. `GET /v1/topics/{id}`, needs `topics:read`.
 
-Returns one topic by id.
+Returns one topic by id. See [Contacts](https://kirora.io/docs/api/contacts#retrieve-a-topic).
 
 ```text
 API reference: https://kirora.io/docs/api/reference/getTopic
@@ -53,7 +53,7 @@ API reference: https://kirora.io/docs/api/reference/getTopic
 
 List topics. `GET /v1/topics`, needs `topics:read`.
 
-Lists the workspace's topics. Topics let contacts choose what marketing they get, separately from lists. A campaign or journey send step with a `topicId` reaches a contact only if they have email or push consent and the topic reaches them: an `opt_out` topic reaches everyone who has not left it, an `opt_in` topic only those who joined. A contact leaves a topic from the unsubscribe link of any message sent on it; every change is recorded in the contact's consent changes.
+Lists the workspace's topics, which let contacts choose what marketing they get. See [Contacts](https://kirora.io/docs/api/contacts#list-topics).
 
 - `--paginate` follows every page and prints one JSON item per line.
 
@@ -70,7 +70,7 @@ API reference: https://kirora.io/docs/api/reference/listTopics
 
 Update a topic. `PATCH /v1/topics/{id}`, needs `topics:write`.
 
-Renames or re-describes a topic. `mode` is fixed once created: sending the other mode is refused with 409 `CONFLICT` (`details.field: "mode"`); create a new topic instead.
+Renames or re-describes a topic. `mode` is fixed once created: sending the other mode is refused with 409 `CONFLICT` (`details.field: "mode"`); create a new topic instead. See [Contacts](https://kirora.io/docs/api/contacts#update-a-topic).
 
 - `-d, --data` takes the whole JSON body; flags set fields on top.
 

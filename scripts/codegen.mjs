@@ -14,6 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 
+const SITE = 'https://kirora.io';
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const specArg = args.find((arg) => arg !== '--check') ?? process.env.KIRORA_OPENAPI_SPEC;
@@ -42,7 +43,9 @@ if (specArg !== undefined) {
   specText = await response.text();
   downloaded = true;
 }
-const spec = JSON.parse(specText);
+// The spec's links to the docs start at the site root: make them whole, so they work in
+// a terminal and in the skill's pages.
+const spec = JSON.parse(specText.replaceAll('](/docs/', `](${SITE}/docs/`));
 const sha256 = hash(specText);
 if (
   specArg === undefined &&
@@ -58,7 +61,7 @@ if (downloaded) {
 }
 const specName = specArg ?? source.url;
 const REFERENCES = '../skills/kirora-cli/references/';
-const API_REFERENCE = 'https://kirora.io/docs/api/reference/';
+const API_REFERENCE = `${SITE}/docs/api/reference/`;
 
 // Flags every command has already, which an API field can't take as its own.
 const GLOBAL_FLAGS = new Set([
@@ -84,6 +87,12 @@ const FLAG_ALIASES = {
 // Subcommand names for operations whose derived name would clash, by operationId.
 const ACTION_ALIASES = {
   deleteContacts: 'delete-many',
+  // Every goal's metrics; `metrics <id>` stays one goal's.
+  listConversionGoalMetrics: 'list-metrics',
+  // Sends by template, beside the delivery statistics `reports transactional` has
+  // always printed.
+  getTransactionalReport: 'transactional',
+  listTransactionalMessageReports: 'transactional-messages',
 };
 
 /** The schema a `$ref` points to, with any keys written beside the `$ref` over it. */
